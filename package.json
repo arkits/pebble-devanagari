@@ -1,0 +1,40 @@
+{
+  "name": "devanagari-dial",
+  "author": "Archit",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-watchface"
+  ],
+  "private": true,
+  "dependencies": {
+    "@rebble/clay": "^1.0.10"
+  },
+  "pebble": {
+    "displayName": "Devanagari Dial",
+    "uuid": "8669b1fa-6d67-4095-b7dd-7201a0b79aac",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "messageKeys": [
+      "Theme"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "font",
+          "name": "FONT_DEVANAGARI_22",
+          "file": "fonts/NotoSansDevanagari-Bold.ttf",
+          "characterRegex": "[०१२३४५६७८९जनता]"
+        }
+      ]
+    }
+  }
+}
