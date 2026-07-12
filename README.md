@@ -1,4 +1,4 @@
-# Devanagari Dial
+# Janta
 
 An analog Pebble watchface inspired by classic Indian mechanical watches. It is built
 for Pebble Round 2 (`gabbro`) and uses Devanagari hour numerals, tapered metal
@@ -59,7 +59,7 @@ pebble install --phone <phone-ip>
 
 ## Settings
 
-Open the gear icon beside **Devanagari Dial** in the Pebble mobile app. The
+Open the gear icon beside **Janta** in the Pebble mobile app. The
 settings page provides two color schemes:
 
 - **Light** — white dial, black markings, and silver hands

@@ -10,7 +10,7 @@
     "@rebble/clay": "^1.0.10"
   },
   "pebble": {
-    "displayName": "Devanagari Dial",
+    "displayName": "Janta",
     "uuid": "8669b1fa-6d67-4095-b7dd-7201a0b79aac",
     "sdkVersion": "3",
     "enableMultiJS": true,

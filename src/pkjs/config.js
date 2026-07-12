@@ -1,7 +1,7 @@
 module.exports = [
   {
     "type": "heading",
-    "defaultValue": "Devanagari Dial"
+    "defaultValue": "Janta"
   },
   {
     "type": "text",
