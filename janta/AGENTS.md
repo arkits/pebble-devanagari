@@ -2,7 +2,7 @@
 
 ## Scope
 
-These instructions apply to the entire repository. This is a Pebble C
+These instructions apply to the Janta watchface directory. This is a Pebble C
 watchface targeting Pebble Round 2 (`gabbro`). Preserve that target unless a
 user explicitly requests support for another platform.
 
@@ -25,7 +25,9 @@ Maintain the visual character of a classic Indian mechanical watch:
 - `src/pkjs/index.js`: Clay startup
 - `package.json`: Gabro target, configurable capability, message keys, font
   resource, and npm dependencies
-- `resources/fonts/NotoSansDevanagari-Bold.ttf`: bundled numeral font
+- `resources/fonts/JantaDial-Bold.ttf`: bundled numeral font
+- `tools/build-janta-dial-font.py`: reproducible font build script
+- `tools/font-sources/NotoSansDevanagari-Bold.ttf`: numeral outline source
 
 ## Rendering constraints
 
