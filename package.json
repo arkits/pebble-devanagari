@@ -31,7 +31,7 @@
         {
           "type": "font",
           "name": "FONT_DEVANAGARI_22",
-          "file": "fonts/NotoSansDevanagari-Bold.ttf",
+          "file": "fonts/JantaDial-Bold.ttf",
           "characterRegex": "[०१२३४५६७८९जनता]"
         }
       ]

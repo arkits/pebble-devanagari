@@ -6,6 +6,10 @@
 typedef enum {
   THEME_LIGHT = 0,
   THEME_DARK = 1,
+  THEME_SAFFRON = 2,
+  THEME_TURQUOISE = 3,
+  THEME_BURGUNDY = 4,
+  THEME_NAVY = 5,
 } Theme;
 
 typedef struct {
@@ -30,23 +34,23 @@ static GPath *s_minute_hand;
 static GPath *s_minute_hand_inlay;
 
 static const GPathInfo HOUR_HAND_PATH = {
-  .num_points = 3,
-  .points = (GPoint[]) {{0, -52}, {-7, 8}, {7, 8}}
+  .num_points = 4,
+  .points = (GPoint[]) {{0, -59}, {-8, 3}, {0, 16}, {8, 3}}
 };
 
 static const GPathInfo HOUR_HAND_INLAY_PATH = {
-  .num_points = 3,
-  .points = (GPoint[]) {{0, -47}, {-3, 4}, {3, 4}}
+  .num_points = 4,
+  .points = (GPoint[]) {{0, -53}, {-3, 2}, {0, 11}, {3, 2}}
 };
 
 static const GPathInfo MINUTE_HAND_PATH = {
-  .num_points = 3,
-  .points = (GPoint[]) {{0, -76}, {-5, 8}, {5, 8}}
+  .num_points = 4,
+  .points = (GPoint[]) {{0, -80}, {-6, 3}, {0, 18}, {6, 3}}
 };
 
 static const GPathInfo MINUTE_HAND_INLAY_PATH = {
-  .num_points = 3,
-  .points = (GPoint[]) {{0, -70}, {-2, 4}, {2, 4}}
+  .num_points = 4,
+  .points = (GPoint[]) {{0, -74}, {-2, 2}, {0, 13}, {2, 2}}
 };
 
 static const char *s_numerals[NUMERAL_COUNT] = {
@@ -55,11 +59,47 @@ static const char *s_numerals[NUMERAL_COUNT] = {
 };
 
 static GColor prv_background_color(void) {
-  return s_settings.theme == THEME_DARK ? GColorBlack : GColorWhite;
+  switch (s_settings.theme) {
+    case THEME_DARK: return GColorBlack;
+    case THEME_SAFFRON: return GColorChromeYellow;
+    case THEME_TURQUOISE: return GColorCeleste;
+    case THEME_BURGUNDY: return GColorDarkCandyAppleRed;
+    case THEME_NAVY: return GColorDukeBlue;
+    default: return GColorWhite;
+  }
 }
 
 static GColor prv_foreground_color(void) {
-  return s_settings.theme == THEME_DARK ? GColorWhite : GColorBlack;
+  switch (s_settings.theme) {
+    case THEME_DARK:
+    case THEME_BURGUNDY:
+    case THEME_NAVY:
+      return GColorWhite;
+    default:
+      return GColorBlack;
+  }
+}
+
+static GColor prv_dial_highlight_color(void) {
+  switch (s_settings.theme) {
+    case THEME_DARK: return GColorDarkGray;
+    case THEME_SAFFRON: return GColorYellow;
+    case THEME_TURQUOISE: return GColorWhite;
+    case THEME_BURGUNDY: return GColorBulgarianRose;
+    case THEME_NAVY: return GColorBlueMoon;
+    default: return GColorWhite;
+  }
+}
+
+static GColor prv_dial_shadow_color(void) {
+  switch (s_settings.theme) {
+    case THEME_DARK: return GColorBlack;
+    case THEME_SAFFRON: return GColorWindsorTan;
+    case THEME_TURQUOISE: return GColorTiffanyBlue;
+    case THEME_BURGUNDY: return GColorBlack;
+    case THEME_NAVY: return GColorOxfordBlue;
+    default: return GColorLightGray;
+  }
 }
 
 static void prv_load_settings(void) {
@@ -67,7 +107,7 @@ static void prv_load_settings(void) {
   if (persist_exists(SETTINGS_KEY)) {
     persist_read_data(SETTINGS_KEY, &s_settings, sizeof(s_settings));
   }
-  if (s_settings.theme > THEME_DARK) {
+  if (s_settings.theme > THEME_NAVY) {
     s_settings.theme = THEME_LIGHT;
   }
 }
@@ -95,8 +135,21 @@ static void prv_dial_update_proc(Layer *layer, GContext *ctx) {
 
   GColor background = prv_background_color();
   GColor foreground = prv_foreground_color();
+  GColor highlight = prv_dial_highlight_color();
+  GColor shadow = prv_dial_shadow_color();
   graphics_context_set_fill_color(ctx, background);
   graphics_fill_circle(ctx, center, radius);
+
+  // Layered edge rings suggest the polished bezel and a recessed dial.
+  graphics_context_set_stroke_width(ctx, 3);
+  graphics_context_set_stroke_color(ctx, shadow);
+  graphics_draw_circle(ctx, GPoint(center.x + 1, center.y + 1), radius - 2);
+  graphics_context_set_stroke_width(ctx, 2);
+  graphics_context_set_stroke_color(ctx, highlight);
+  graphics_draw_circle(ctx, GPoint(center.x - 1, center.y - 1), radius - 4);
+  graphics_context_set_stroke_width(ctx, 1);
+  graphics_context_set_stroke_color(ctx, shadow);
+  graphics_draw_circle(ctx, center, radius - 7);
 
   // Fine minute track with stronger five-minute indices.
   for (int minute = 0; minute < 60; minute++) {
@@ -116,8 +169,9 @@ static void prv_hand_update_proc(Layer *layer, GContext *ctx) {
   GRect bounds = layer_get_bounds(layer);
   GPoint center = grect_center_point(&bounds);
   GColor foreground = prv_foreground_color();
-  GColor inlay = s_settings.theme == THEME_DARK ?
-      GColorDarkGray : GColorLightGray;
+  GColor metal_shadow = GColorDarkGray;
+  GColor metal = GColorLightGray;
+  GColor metal_highlight = GColorWhite;
   int32_t hour_angle = TRIG_MAX_ANGLE *
       ((s_time.tm_hour % 12) * 60 + s_time.tm_min) / 720;
   int32_t minute_angle = TRIG_MAX_ANGLE * s_time.tm_min / 60;
@@ -132,21 +186,33 @@ static void prv_hand_update_proc(Layer *layer, GContext *ctx) {
   GPoint shadow_center = GPoint(center.x + 2, center.y + 3);
   gpath_move_to(s_hour_hand, shadow_center);
   gpath_move_to(s_minute_hand, shadow_center);
-  graphics_context_set_fill_color(ctx, inlay);
+  graphics_context_set_fill_color(ctx, metal_shadow);
   gpath_draw_filled(ctx, s_hour_hand);
   gpath_draw_filled(ctx, s_minute_hand);
 
   gpath_move_to(s_hour_hand, center);
+  gpath_move_to(s_hour_hand_inlay, GPoint(center.x - 1, center.y - 1));
   gpath_move_to(s_minute_hand, center);
+  gpath_move_to(s_minute_hand_inlay, GPoint(center.x - 1, center.y - 1));
   graphics_context_set_fill_color(ctx, foreground);
   gpath_draw_filled(ctx, s_hour_hand);
-  graphics_context_set_fill_color(ctx, inlay);
+  graphics_context_set_fill_color(ctx, metal);
   gpath_draw_filled(ctx, s_hour_hand_inlay);
 
   graphics_context_set_fill_color(ctx, foreground);
   gpath_draw_filled(ctx, s_minute_hand);
-  graphics_context_set_fill_color(ctx, inlay);
+  graphics_context_set_fill_color(ctx, metal);
   gpath_draw_filled(ctx, s_minute_hand_inlay);
+
+  // A crisp upper-left glint separates the raised hands from the dial.
+  GPoint hour_glint = prv_point_for_angle(GPoint(center.x - 1, center.y - 1),
+                                           hour_angle, 48);
+  GPoint minute_glint = prv_point_for_angle(GPoint(center.x - 1, center.y - 1),
+                                             minute_angle, 68);
+  prv_draw_thick_line(ctx, GPoint(center.x - 1, center.y - 1), hour_glint,
+                      metal_highlight, 1);
+  prv_draw_thick_line(ctx, GPoint(center.x - 1, center.y - 1), minute_glint,
+                      metal_highlight, 1);
 }
 
 static void prv_second_hand_update_proc(Layer *layer, GContext *ctx) {
@@ -158,14 +224,23 @@ static void prv_second_hand_update_proc(Layer *layer, GContext *ctx) {
   // Kept on a separate topmost layer so the sweep hand crosses the date cleanly.
   GPoint second_tip = prv_point_for_angle(center, second_angle, radius - 17);
   GPoint second_tail = prv_point_for_angle(center,
-      (second_angle + TRIG_MAX_ANGLE / 2) % TRIG_MAX_ANGLE, 20);
+      (second_angle + TRIG_MAX_ANGLE / 2) % TRIG_MAX_ANGLE, 26);
+  GPoint shadow_offset = GPoint(2, 2);
+  prv_draw_thick_line(ctx,
+      GPoint(second_tail.x + shadow_offset.x, second_tail.y + shadow_offset.y),
+      GPoint(second_tip.x + shadow_offset.x, second_tip.y + shadow_offset.y),
+      GColorDarkGray, 3);
   prv_draw_thick_line(ctx, second_tail, second_tip,
                       PBL_IF_COLOR_ELSE(GColorRed, GColorBlack), 2);
 
+  graphics_context_set_fill_color(ctx, GColorDarkGray);
+  graphics_fill_circle(ctx, GPoint(center.x + 2, center.y + 2), 8);
   graphics_context_set_fill_color(ctx, PBL_IF_COLOR_ELSE(GColorRed, GColorBlack));
-  graphics_fill_circle(ctx, center, 6);
-  graphics_context_set_fill_color(ctx, prv_background_color());
-  graphics_fill_circle(ctx, center, 2);
+  graphics_fill_circle(ctx, center, 7);
+  graphics_context_set_fill_color(ctx, GColorLightGray);
+  graphics_fill_circle(ctx, center, 4);
+  graphics_context_set_fill_color(ctx, GColorWhite);
+  graphics_fill_circle(ctx, GPoint(center.x - 1, center.y - 1), 2);
 }
 
 static void prv_apply_theme(void) {
@@ -190,7 +265,7 @@ static void prv_inbox_received(DictionaryIterator *iterator, void *context) {
   }
 
   int32_t theme = theme_tuple->value->int32;
-  if (theme != THEME_LIGHT && theme != THEME_DARK) {
+  if (theme < THEME_LIGHT || theme > THEME_NAVY) {
     return;
   }
 

@@ -27,6 +27,22 @@ module.exports = [
           {
             "label": "Dark — black dial",
             "value": 1
+          },
+          {
+            "label": "Saffron — golden dial",
+            "value": 2
+          },
+          {
+            "label": "Turquoise — aqua dial",
+            "value": 3
+          },
+          {
+            "label": "Burgundy — wine dial",
+            "value": 4
+          },
+          {
+            "label": "Navy — blue dial",
+            "value": 5
           }
         ]
       }

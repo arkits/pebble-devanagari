@@ -2,16 +2,15 @@
 
 An analog Pebble watchface inspired by classic Indian mechanical watches. It is built
 for Pebble Round 2 (`gabbro`) and uses Devanagari hour numerals, tapered metal
-hands, a red seconds hand, a Devanagari date, and configurable light and dark
-themes.
+hands, a red seconds hand, a Devanagari date, and six configurable dial themes.
 
 ## Features
 
 - Devanagari numerals from `१` through `१२`
 - Devanagari day-of-month display
-- Triangular hour and minute hands with subtle offset shadows
+- Long triangular hour and minute hands with counterweight tails and metal bevels
 - Topmost red seconds hand that passes over the date and dial text
-- Light and dark color schemes
+- Ivory, black, saffron, turquoise, burgundy, and navy color schemes
 - Clay settings page in the Pebble mobile app
 - Theme persistence using Pebble persistent storage
 - Native vector drawing for a crisp round dial
@@ -60,10 +59,14 @@ pebble install --phone <phone-ip>
 ## Settings
 
 Open the gear icon beside **Janta** in the Pebble mobile app. The
-settings page provides two color schemes:
+settings page provides six color schemes:
 
 - **Light** — white dial, black markings, and silver hands
 - **Dark** — black dial, white markings, and inverted hands
+- **Saffron** — warm golden dial inspired by the yellow Janta
+- **Turquoise** — aqua dial with dark markings
+- **Burgundy** — wine-red dial with pale markings
+- **Navy** — deep blue dial with pale markings
 
 Press **Save theme** to send the selection to the watch. The C app receives the
 `Theme` AppMessage, applies it immediately, and stores it so it survives app
